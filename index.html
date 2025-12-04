@@ -118,27 +118,13 @@
             localStorage.setItem('email', email);
             localStorage.setItem('hasDevice', hasDevice);
 
-            // Trigger PayHero STK Push
-            const amount = 150; // KES
-            const accountId = "3833"; // PayHero Account ID
-            const reference = "TICKET_" + parentPhone + "_" + Date.now();
-            const callbackURL = "https://yourwebsite.com/payment-success.html"; // Replace with your live URL
-
-            fetch("https://api.payhero.co.ke/v3/checkout", {
+            // Call your backend to trigger PayHero
+            fetch("https://payhero-backend.onrender.com/pay", {
                 method: "POST",
                 headers: {
-                    "Authorization": "Basic VUxKejV5bXZmT2FEQnIybzBtdG06REozSUdCbk04RU0xd0xMQVk1OE5zM093cGtvRW16NjVFVGo5cTd6Sg==",
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({
-                    account: accountId,
-                    amount: amount,
-                    currency: "KES",
-                    phone_number: parentPhone,
-                    description: "Math Contest Ticket",
-                    reference: reference,
-                    callback_url: callbackURL
-                })
+                body: JSON.stringify({ phone: parentPhone })
             })
             .then(res => res.json())
             .then(data => {
