@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Math Contest 2025 Registration & Payment</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('pexels-mary-taylor-5896684.jpg') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.7;
+            z-index: -1;
+            animation: bgAnimation 20s linear infinite;
+        }
+        @keyframes bgAnimation {
+            0% {background-position:0% 50%;}
+            50% {background-position:100% 50%;}
+            100% {background-position:0% 50%;}
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+        }
+        h2 { text-align: center; color: #2a4ba0; margin-bottom: 20px; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        button {
+            margin-top: 25px;
+            background: #2a4ba0;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        button:hover { background: #1f3a82; }
+        .footer { margin-top: 15px; text-align: center; color: #777; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="web-logo-1 (1).png" alt="Logo" class="logo" />
+        <h2>Math Contest 2025 Registration & Payment</h2>
+        <form id="contestForm">
+            <label>Learner's Full Name</label>
+            <input type="text" name="studentName" required>
+            <label>Learner's Age Group</label>
+            <select name="ageGroup" required>
+                <option value="">Select Age Group</option>
+                <option>4-6</option>
+                <option>7-9</option>
+                <option>9-12</option>
+                <option>12-15</option>
+                <option>15-20</option>
+            </select>
+            <label>School Name</label>
+            <input type="text" name="school" required>
+            <label>Parent/Guardian Name</label>
+            <input type="text" name="parentName" required>
+            <label>Phone Number (MPESA)</label>
+            <input type="tel" name="parentPhone" required>
+            <label>Email (Optional)</label>
+            <input type="email" name="email">
+            <label>Do you have a device?</label>
+            <select name="hasDevice" required>
+                <option value="">Select Option</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+            <button type="submit">Submit & Pay KES 150</button>
+        </form>
+        <div class="footer">Math Contest 2025 © All Rights Reserved</div>
+    </div>
+
+    <script>
+        document.getElementById("contestForm").addEventListener("submit", function(e){
+            e.preventDefault();
+
+            // Collect form data
+            const studentName = document.querySelector('input[name="studentName"]').value;
+            const ageGroup = document.querySelector('select[name="ageGroup"]').value;
+            const school = document.querySelector('input[name="school"]').value;
+            const parentName = document.querySelector('input[name="parentName"]').value;
+            const parentPhone = document.querySelector('input[name="parentPhone"]').value;
+            const email = document.querySelector('input[name="email"]').value;
+            const hasDevice = document.querySelector('select[name="hasDevice"]').value;
+
+            // Save registration data locally
+            localStorage.setItem('studentName', studentName);
+            localStorage.setItem('ageGroup', ageGroup);
+            localStorage.setItem('school', school);
+            localStorage.setItem('parentName', parentName);
+            localStorage.setItem('parentPhone', parentPhone);
+            localStorage.setItem('email', email);
+            localStorage.setItem('hasDevice', hasDevice);
+
+            // Trigger PayHero STK Push
+            const amount = 150; // KES
+            const accountId = "3833"; // PayHero Account ID
+            const reference = "TICKET_" + parentPhone + "_" + Date.now();
+            const callbackURL = "https://yourwebsite.com/payment-success.html"; // Replace with your live URL
+
+            fetch("https://api.payhero.co.ke/v3/checkout", {
+                method: "POST",
+                headers: {
+                    "Authorization": "Basic VUxKejV5bXZmT2FEQnIybzBtdG06REozSUdCbk04RU0xd0xMQVk1OE5zM093cGtvRW16NjVFVGo5cTd6Sg==",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    account: accountId,
+                    amount: amount,
+                    currency: "KES",
+                    phone_number: parentPhone,
+                    description: "Math Contest Ticket",
+                    reference: reference,
+                    callback_url: callbackURL
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log("PayHero Response:", data);
+                if(data.url) {
+                    window.location.href = data.url; // Redirect to payment page
+                } else {
+                    alert("Payment could not start. Check console.");
+                    alert(JSON.stringify(data));
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Payment error occurred. Check console.");
+            });
+        });
+    </script>
+</body>
+</html>
